@@ -1,0 +1,72 @@
+[
+  {
+    "id": 1,
+    "sender": "Rohan (College Friend)",
+    "relationship": "friend",
+    "language": "Hinglish",
+    "message": "Bhai kal class miss ho gayi, Python notes bhej dega kya? Urgent hai submission!"
+  },
+  {
+    "id": 2,
+    "sender": "Priya (Project Lead)",
+    "relationship": "manager",
+    "language": "English",
+    "message": "The demo slides still have placeholder charts. Can you update them before our 4 PM review?"
+  },
+  {
+    "id": 3,
+    "sender": "Mom",
+    "relationship": "family",
+    "language": "Hinglish",
+    "message": "Beta ghar kab tak pahunchega? Khana garam kar rakha hai, late mat hona."
+  },
+  {
+    "id": 4,
+    "sender": "Kiran (Client)",
+    "relationship": "client",
+    "language": "English",
+    "message": "We were disappointed that the logo revisions missed Friday's deadline. Please share a revised timeline today."
+  },
+  {
+    "id": 5,
+    "sender": "Ananya (Classmate)",
+    "relationship": "colleague",
+    "language": "English",
+    "message": "Huge thanks for debugging my API script yesterday! You literally saved my presentation."
+  },
+  {
+    "id": 6,
+    "sender": "Vikram (Gym Buddy)",
+    "relationship": "friend",
+    "language": "Hinglish",
+    "message": "Aaj leg day skip kar raha hun yaar, bahut neend aa rahi hai. Tu ja raha hai?"
+  },
+  {
+    "id": 7,
+    "sender": "Suresh (Neighbor)",
+    "relationship": "neighbor",
+    "language": "Hindi",
+    "message": "नमस्ते, क्या आप आज शाम पार्सल रिसीव कर सकते हैं? मैं 7 बजे तक बाहर हूँ।"
+  },
+  {
+    "id": 8,
+    "sender": "Meera (Sister)",
+    "relationship": "family",
+    "language": "Gujarati",
+    "message": "શું તું આ રવિવારે અમદાવાદ આવે છે? આપણે સાથે લંચ માટે જઈએ!"
+  },
+  {
+    "id": 9,
+    "sender": "TechSupport Bot",
+    "relationship": "service",
+    "language": "English",
+    "message": "Your refund ticket #4821 has been escalated. Please confirm if the billing email on file is still correct."
+  },
+  {
+    "id": 10,
+    "sender": "Dev (Roommate)",
+    "relationship": "roommate",
+    "language": "Hinglish",
+    "message": "Yaar wi-fi phir se band ho gaya aur mera online exam 10 minute mein start hone wala hai! Help!"
+  }
+]

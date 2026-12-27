@@ -1,0 +1,50 @@
+[
+  {
+    "filename": "inv_01_brightbyte.png",
+    "source": "synthetic",
+    "vendor": "BrightByte Cloud Labs",
+    "invoice_number": "INV-2026-101",
+    "date": "2026-12-10",
+    "currency": "USD",
+    "line_items": [
+      {"description": "API Gateway Hosting (Starter)", "quantity": 1, "unit_price": 45.00, "amount": 45.00},
+      {"description": "Managed PostgreSQL Storage (50 GB)", "quantity": 2, "unit_price": 15.00, "amount": 30.00},
+      {"description": "SSL Certificate Renewal", "quantity": 1, "unit_price": 25.00, "amount": 25.00}
+    ],
+    "subtotal": 100.00,
+    "tax": 10.00,
+    "total": 110.00
+  },
+  {
+    "filename": "inv_02_spicegarden.png",
+    "source": "synthetic",
+    "vendor": "SpiceGarden Catering Co.",
+    "invoice_number": "SG-2026-042",
+    "date": "2026-12-14",
+    "currency": "INR",
+    "line_items": [
+      {"description": "Paneer Wrap Platter (10 pcs)", "quantity": 3, "unit_price": 650.00, "amount": 1950.00},
+      {"description": "Masala Chai Flask", "quantity": 2, "unit_price": 275.00, "amount": 550.00},
+      {"description": "Eco Cutlery Set", "quantity": 1, "unit_price": 200.00, "amount": 200.00}
+    ],
+    "subtotal": 2700.00,
+    "tax": 486.00,
+    "total": 3186.00
+  },
+  {
+    "filename": "inv_03_pixelcraft.png",
+    "source": "synthetic_intentional_mismatch",
+    "vendor": "PixelCraft Design Studio",
+    "invoice_number": "PC-2026-088",
+    "date": "2026-12-18",
+    "currency": "EUR",
+    "line_items": [
+      {"description": "UI Wireframe Kit", "quantity": 1, "unit_price": 180.00, "amount": 180.00},
+      {"description": "Icon Pack Customization", "quantity": 4, "unit_price": 30.00, "amount": 120.00}
+    ],
+    "subtotal": 300.00,
+    "tax": 60.00,
+    "total": 365.00,
+    "notes": "Intentional 5.00 EUR arithmetic discrepancy on printed total to verify human-review flagging."
+  }
+]

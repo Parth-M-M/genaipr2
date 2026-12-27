@@ -1,0 +1,8 @@
+mtg w/ priya tmrw 3pm - capstone prep
+need to fix api timeout bug in client wrapper (retry 3x w/ backoff)
+rohan asked for updated slides by thu morning, esp token cost chart
+don't forget: remove hardcoded dummy key from old test script!!
+add gujarati + hindi examples to tokenizer comparison table
+check if cloudflare flux returns base64 jpg or png in json result
+book lab room 204 for mock demo on fri 11am
+ask ananya to review 5 gujarati translations (rate 1-5)

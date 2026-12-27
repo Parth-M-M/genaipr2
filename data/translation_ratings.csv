@@ -1,0 +1,6 @@
+pair_id,direction,source_text,translated_text,back_translation,native_rating_1_to_5,reviewer_notes
+1,en->hi->gu,"Please send me the notes before tomorrow's class.","(fill after running Task 6)","(fill after running Task 6)",,"Native speaker rating pending"
+2,en->hi->gu,"The project deadline has been moved to Friday evening.","(fill after running Task 6)","(fill after running Task 6)",,"Native speaker rating pending"
+3,en->hi->gu,"Thank you for helping me fix the code error quickly.","(fill after running Task 6)","(fill after running Task 6)",,"Native speaker rating pending"
+4,en->hi->gu,"Remember to keep your API key secret and never share it.","(fill after running Task 6)","(fill after running Task 6)",,"Native speaker rating pending"
+5,en->hi->gu,"Let us meet at the campus canteen after the lecture.","(fill after running Task 6)","(fill after running Task 6)",,"Native speaker rating pending"

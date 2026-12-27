@@ -1,0 +1,1 @@
+timestamp,provider,model,tool,input_tokens,output_tokens,total_tokens,latency_sec,ttft_sec,estimated_cost_usd,success,retries,error_type,notes
