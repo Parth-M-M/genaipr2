@@ -164,12 +164,22 @@ def get_provider_spec(provider: str) -> ProviderSpec:
     return PROVIDERS[key]
 
 
-def get_api_key(provider: str) -> str:
+def redact_secret(text: str, secret: str | None) -> str:
+    """Scrub a secret value out of error messages or logs before display/storage."""
+    cleaned = str(text)
+    if secret and len(secret.strip()) >= 6:
+        cleaned = cleaned.replace(secret.strip(), "[REDACTED]")
+    return cleaned
+
+
+def get_api_key(provider: str, api_key_override: str | None = None) -> str:
     spec = get_provider_spec(provider)
+    if api_key_override and not is_placeholder(api_key_override):
+        return api_key_override.strip()
     raw = os.getenv(spec.api_key_env, "").strip()
     if is_placeholder(raw):
         raise ProviderConfigError(
-            f"{spec.display_name} API key missing. Set {spec.api_key_env} in your .env file."
+            f"{spec.display_name} API key missing. Set {spec.api_key_env} in .env or enter a temporary key in the sidebar."
         )
     return raw
 
@@ -181,17 +191,20 @@ def get_default_model(provider: str, vision: bool = False) -> str:
     return os.getenv(spec.model_env, "").strip() or spec.default_model
 
 
-def is_provider_configured(provider: str) -> bool:
+def is_provider_configured(provider: str, api_key_override: str | None = None) -> bool:
     try:
-        get_api_key(provider)
+        get_api_key(provider, api_key_override=api_key_override)
         return True
     except ProviderConfigError:
         return False
 
 
-def is_cloudflare_configured() -> bool:
-    token = os.getenv("CLOUDFLARE_API_TOKEN", "").strip()
-    account_id = os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip()
+def is_cloudflare_configured(
+    cf_token_override: str | None = None,
+    cf_account_id_override: str | None = None,
+) -> bool:
+    token = (cf_token_override or "").strip() or os.getenv("CLOUDFLARE_API_TOKEN", "").strip()
+    account_id = (cf_account_id_override or "").strip() or os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip()
     return not is_placeholder(token) and not is_placeholder(account_id)
 
 
@@ -269,9 +282,9 @@ def _translate_exception(provider: str, exc: Exception) -> LLMClientError:
     return LLMClientError(f"{provider} call failed: {exc}")
 
 
-def _build_openai_client(provider: str) -> tuple[OpenAI, ProviderSpec]:
+def _build_openai_client(provider: str, api_key_override: str | None = None) -> tuple[OpenAI, ProviderSpec]:
     spec = get_provider_spec(provider)
-    api_key = get_api_key(provider)
+    api_key = get_api_key(provider, api_key_override=api_key_override)
     base_url = os.getenv(spec.base_url_env, "").strip() or spec.default_base_url
     client = OpenAI(api_key=api_key, base_url=base_url)
     return client, spec
@@ -315,6 +328,7 @@ def chat(
     tool: str = "general",
     temperature: float = 0.3,
     log_enabled: bool = True,
+    api_key_override: str | None = None,
     **params: Any,
 ) -> ChatResult | Generator[str, None, ChatResult]:
     """Unified chat completion wrapper for Gemini, Groq, and OpenAI.
@@ -333,10 +347,11 @@ def chat(
             tool=tool,
             temperature=temperature,
             log_enabled=log_enabled,
+            api_key_override=api_key_override,
             **params,
         )
 
-    client, _ = _build_openai_client(spec.name)
+    client, _ = _build_openai_client(spec.name, api_key_override=api_key_override)
     start = time.perf_counter()
     try:
         response = client.chat.completions.create(
@@ -383,6 +398,9 @@ def chat(
     except Exception as exc:
         latency = time.perf_counter() - start
         mapped = _translate_exception(spec.name, exc)
+        safe_msg = redact_secret(str(mapped), api_key_override)
+        if safe_msg != str(mapped):
+            mapped = type(mapped)(safe_msg)
         if log_enabled:
             log_call(
                 provider=spec.name,
@@ -392,7 +410,7 @@ def chat(
                 success=False,
                 retries=0,
                 error_type=type(mapped).__name__,
-                notes=str(mapped),
+                notes=safe_msg,
             )
         raise mapped from exc
 
@@ -406,9 +424,10 @@ def _stream_chat_gen(
     temperature: float,
     log_enabled: bool,
     stats_out: dict[str, Any] | None = None,
+    api_key_override: str | None = None,
     **params: Any,
 ) -> Generator[str, None, ChatResult]:
-    client, _ = _build_openai_client(provider)
+    client, _ = _build_openai_client(provider, api_key_override=api_key_override)
     start = time.perf_counter()
     ttft: float | None = None
     chunks: list[str] = []
@@ -488,6 +507,9 @@ def _stream_chat_gen(
     except Exception as exc:
         latency = time.perf_counter() - start
         mapped = _translate_exception(provider, exc)
+        safe_msg = redact_secret(str(mapped), api_key_override)
+        if safe_msg != str(mapped):
+            mapped = type(mapped)(safe_msg)
         if log_enabled:
             log_call(
                 provider=provider,
@@ -498,7 +520,7 @@ def _stream_chat_gen(
                 success=False,
                 retries=0,
                 error_type=type(mapped).__name__,
-                notes=str(mapped),
+                notes=safe_msg,
             )
         raise mapped from exc
 
@@ -509,6 +531,7 @@ def stream_chat_with_stats(
     model: str | None = None,
     tool: str = "streaming",
     temperature: float = 0.4,
+    api_key_override: str | None = None,
     **params: Any,
 ) -> tuple[Generator[str, None, ChatResult], dict[str, Any]]:
     """Convenience helper for Streamlit `st.write_stream` that populates `stats` when exhausted."""
@@ -522,6 +545,7 @@ def stream_chat_with_stats(
         temperature=temperature,
         log_enabled=True,
         stats_out=stats,
+        api_key_override=api_key_override,
         **params,
     )
     return gen, stats
@@ -624,6 +648,7 @@ def get_structured(
     use_json_mode: bool = True,
     mock_outputs: list[str] | None = None,
     log_enabled: bool = True,
+    api_key_override: str | None = None,
 ) -> tuple[T, dict[str, Any]]:
     """Request structured JSON matching `model_cls`, feeding validation errors back to retry.
 
@@ -669,6 +694,7 @@ def get_structured(
                 tool=tool,
                 temperature=temperature,
                 log_enabled=False,
+                api_key_override=api_key_override,
                 **params,
             )
             assert isinstance(res, ChatResult)
@@ -780,6 +806,8 @@ def generate_image_cloudflare(
     steps: int = 4,
     timeout: int = 60,
     log_enabled: bool = True,
+    cf_token_override: str | None = None,
+    cf_account_id_override: str | None = None,
 ) -> tuple[bytes, dict[str, Any]]:
     """Generate an image with Cloudflare Workers AI FLUX.1 schnell (free daily allocation).
 
@@ -787,13 +815,13 @@ def generate_image_cloudflare(
       POST https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-1-schnell
     Returns JSON envelope with `result.image` as base64-encoded image bytes.
     """
-    token = os.getenv("CLOUDFLARE_API_TOKEN", "").strip()
-    account_id = os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip()
+    token = (cf_token_override or "").strip() or os.getenv("CLOUDFLARE_API_TOKEN", "").strip()
+    account_id = (cf_account_id_override or "").strip() or os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip()
     model = os.getenv("CLOUDFLARE_IMAGE_MODEL", "").strip() or "@cf/black-forest-labs/flux-1-schnell"
 
     if is_placeholder(token) or is_placeholder(account_id):
         raise ProviderConfigError(
-            "Cloudflare Workers AI credentials missing. Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in .env."
+            "Cloudflare Workers AI credentials missing. Set them in .env or enter temporary credentials in the sidebar."
         )
 
     url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/{model}"
@@ -835,6 +863,9 @@ def generate_image_cloudflare(
     except Exception as exc:
         latency = time.perf_counter() - start
         mapped = _translate_exception("cloudflare", exc)
+        safe_msg = redact_secret(redact_secret(str(mapped), cf_token_override), cf_account_id_override)
+        if safe_msg != str(mapped):
+            mapped = type(mapped)(safe_msg)
         if log_enabled:
             log_call(
                 provider="cloudflare",
@@ -844,6 +875,6 @@ def generate_image_cloudflare(
                 success=False,
                 retries=0,
                 error_type=type(mapped).__name__,
-                notes=str(mapped),
+                notes=safe_msg,
             )
         raise mapped from exc

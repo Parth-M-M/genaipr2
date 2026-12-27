@@ -204,6 +204,9 @@ def run_story_chain(
     max_image_retries: int = 2,
     resume_checkpoint: Path | None = None,
     on_status: StatusCallback | None = None,
+    api_key_override: str | None = None,
+    cf_token_override: str | None = None,
+    cf_account_id_override: str | None = None,
 ) -> dict[str, Any]:
     """Run (or resume) the full Story Image Creator chain with checkpointing and fallbacks."""
 
@@ -256,6 +259,7 @@ def run_story_chain(
             provider=provider,
             model=model,
             tool="story_draft",
+            api_key_override=api_key_override,
         )
         state["story"] = story_obj.model_dump()
         for k, src in [("input_tokens", "input_tokens"), ("output_tokens", "output_tokens"), ("total_tokens", "total_tokens"), ("latency_sec", "latency_sec"), ("cost_usd", "estimated_cost_usd")]:
@@ -283,6 +287,7 @@ def run_story_chain(
             provider=provider,
             model=model,
             tool="story_prompts",
+            api_key_override=api_key_override,
         )
         # Guarantee verbatim character anchor even if the model paraphrased slightly
         enforced_prompts = []
@@ -334,7 +339,12 @@ def run_story_chain(
         emit(f"Step 3.{num}: Scene {num} Image", "running", "Calling Cloudflare FLUX.1 schnell...")
         try:
             (img_bytes, img_meta), _ = _retry_with_backoff(
-                lambda p=prompt_text: generate_image_cloudflare(p, steps=image_steps),
+                lambda p=prompt_text: generate_image_cloudflare(
+                    p,
+                    steps=image_steps,
+                    cf_token_override=cf_token_override,
+                    cf_account_id_override=cf_account_id_override,
+                ),
                 max_attempts=max_image_retries,
                 base_delay_sec=1.5,
             )

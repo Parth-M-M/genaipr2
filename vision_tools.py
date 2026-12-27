@@ -31,6 +31,7 @@ def describe_image(
     mime_type: str = "image/png",
     provider: str = "gemini",
     model: str | None = None,
+    api_key_override: str | None = None,
 ) -> tuple[ImageDescription, dict[str, Any]]:
     chosen_model = model or get_default_model(provider, vision=True)
     prompt = (
@@ -44,6 +45,7 @@ def describe_image(
         provider=provider,
         model=chosen_model,
         tool="image_describer",
+        api_key_override=api_key_override,
     )
 
 
@@ -52,6 +54,7 @@ def analyze_document(
     mime_type: str = "image/png",
     provider: str = "gemini",
     model: str | None = None,
+    api_key_override: str | None = None,
 ) -> tuple[DocumentAnalysis, dict[str, Any]]:
     chosen_model = model or get_default_model(provider, vision=True)
     prompt = (
@@ -65,6 +68,7 @@ def analyze_document(
         provider=provider,
         model=chosen_model,
         tool="document_analyzer",
+        api_key_override=api_key_override,
     )
 
 
@@ -74,6 +78,7 @@ def compare_two_images(
     provider: str = "gemini",
     model: str | None = None,
     question: str = "Compare these two images clearly: similarities, key differences, layout/text differences, and main takeaway.",
+    api_key_override: str | None = None,
 ) -> ChatResult:
     chosen_model = model or get_default_model(provider, vision=True)
     messages = build_vision_messages(question, [img1, img2], provider=provider)
@@ -83,6 +88,7 @@ def compare_two_images(
         model=chosen_model,
         tool="image_comparison",
         temperature=0.2,
+        api_key_override=api_key_override,
     )
     assert isinstance(res, ChatResult)
     return res
@@ -93,6 +99,7 @@ def extract_invoice(
     mime_type: str = "image/png",
     provider: str = "gemini",
     model: str | None = None,
+    api_key_override: str | None = None,
 ) -> tuple[Invoice, dict[str, Any], dict[str, Any]]:
     """Extract structured Invoice JSON and run deterministic arithmetic audit."""
     chosen_model = model or get_default_model(provider, vision=True)
@@ -110,6 +117,7 @@ def extract_invoice(
         model=chosen_model,
         tool="invoice_extractor",
         max_retries=3,
+        api_key_override=api_key_override,
     )
     audit = invoice.audit_math(tolerance=0.01)
     return invoice, audit, meta

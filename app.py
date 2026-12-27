@@ -83,27 +83,91 @@ def handle_llm_error(exc: Exception) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Sidebar: Provider Switcher & Live Streaming Demo
+# Sidebar: Provider Switcher, Ephemeral Session Keys & Streaming Demo
 # ---------------------------------------------------------------------------
+if "session_api_keys" not in st.session_state:
+    st.session_state["session_api_keys"] = {}
+if "session_cf_token" not in st.session_state:
+    st.session_state["session_cf_token"] = ""
+if "session_cf_account_id" not in st.session_state:
+    st.session_state["session_cf_account_id"] = ""
+
+
+def _clear_session_keys() -> None:
+    st.session_state["session_api_keys"] = {}
+    st.session_state["session_cf_token"] = ""
+    st.session_state["session_cf_account_id"] = ""
+    for k in ("tmp_key_gemini", "tmp_key_groq", "tmp_key_openai", "tmp_cf_token", "tmp_cf_acct"):
+        st.session_state[k] = ""
+
+
+def _provider_badge(prov_key: str) -> str:
+    tmp_val = st.session_state["session_api_keys"].get(prov_key, "").strip()
+    if tmp_val:
+        return "🔑 Tab Key"
+    if is_provider_configured(prov_key):
+        return "✅ .env Key"
+    return "⚠️ No key"
+
+
 with st.sidebar:
     st.title("Provider Switcher")
     provider_keys = list(PROVIDERS.keys())
     provider = st.selectbox(
         "LLM Provider",
         options=provider_keys,
-        format_func=lambda k: f"{PROVIDERS[k].display_name} {'✅' if is_provider_configured(k) else '⚠️ No key'}",
+        format_func=lambda k: f"{PROVIDERS[k].display_name} ({_provider_badge(k)})",
     )
+
+    with st.expander("🔑 Temporary API Keys (This Tab Only)", expanded=False):
+        st.caption(
+            "Stored **only in this browser tab's memory** (`st.session_state`). "
+            "Never saved to `.env`, disk, or logs — automatically wiped when you close or refresh the tab."
+        )
+        for pk in provider_keys:
+            entered = st.text_input(
+                f"{PROVIDERS[pk].display_name} Key",
+                type="password",
+                key=f"tmp_key_{pk}",
+                placeholder="Optional temporary override...",
+            )
+            st.session_state["session_api_keys"][pk] = entered.strip()
+
+        st.markdown("**Cloudflare Workers AI (Optional)**")
+        st.session_state["session_cf_token"] = st.text_input(
+            "Cloudflare API Token",
+            type="password",
+            key="tmp_cf_token",
+            placeholder="Optional temporary token...",
+        ).strip()
+        st.session_state["session_cf_account_id"] = st.text_input(
+            "Cloudflare Account ID",
+            type="password",
+            key="tmp_cf_acct",
+            placeholder="Optional temporary account ID...",
+        ).strip()
+
+        st.button("Clear All Session Keys", on_click=_clear_session_keys, use_container_width=True)
+
+    active_api_key_override: str | None = st.session_state["session_api_keys"].get(provider) or None
+    active_cf_token: str | None = st.session_state["session_cf_token"] or None
+    active_cf_account_id: str | None = st.session_state["session_cf_account_id"] or None
+
+    if active_api_key_override:
+        st.info(f"Using temporary browser-tab key for **{provider}** (cleared on tab close).")
 
     default_text_model = get_default_model(provider, vision=False)
     default_vision_model = get_default_model(provider, vision=True)
     active_model = st.text_input("Text / JSON Model ID", value=default_text_model)
     active_vision_model = st.text_input("Vision Model ID", value=default_vision_model)
 
-    cf_ok = is_cloudflare_configured()
-    st.caption(
-        f"Cloudflare FLUX.1 schnell: {'✅ Configured' if cf_ok else '⚠️ Not configured (placeholder mode available)'}"
+    cf_ok = is_cloudflare_configured(
+        cf_token_override=active_cf_token,
+        cf_account_id_override=active_cf_account_id,
     )
-    st.caption("Model IDs checked: 2026-12-27 • Keys stay in `.env` only.")
+    cf_source = "🔑 Tab Key" if (active_cf_token and active_cf_account_id) else ("✅ .env" if cf_ok else "⚠️ Not configured")
+    st.caption(f"Cloudflare FLUX.1 schnell: {cf_source}")
+    st.caption("Model IDs checked: 2026-12-27 • Temporary keys stay in RAM only.")
 
     with st.expander("Quick Streaming Test (TTFT)", expanded=False):
         stream_prompt = st.text_input("Test prompt", value="Give me 2 tips for keeping API keys safe.")
@@ -114,6 +178,7 @@ with st.sidebar:
                     messages=[{"role": "user", "content": stream_prompt}],
                     model=active_model,
                     tool="streaming_sidebar",
+                    api_key_override=active_api_key_override,
                 )
                 st.write_stream(gen)
                 if stats:
@@ -213,6 +278,7 @@ with tab_wa:
                         provider=provider,
                         model=active_model,
                         tool="whatsapp_reply",
+                        api_key_override=active_api_key_override,
                     )
                     sent = result.incoming_sentiment
                     st.info(
@@ -255,6 +321,7 @@ with tab_json:
                     provider=provider,
                     model=active_model,
                     tool="json_generator",
+                    api_key_override=active_api_key_override,
                 )
                 st.success(f"Generated **{dataset.dataset_name}** ({len(dataset.rows)} rows validated)")
                 st.dataframe(pd.DataFrame(dataset.rows), use_container_width=True)
@@ -312,6 +379,7 @@ with tab_quiz:
                         provider=provider,
                         model=active_model,
                         tool="quiz_maker",
+                        api_key_override=active_api_key_override,
                     )
                     st.session_state["active_quiz"] = quiz.model_dump()
                     st.session_state["active_quiz_meta"] = meta
@@ -367,7 +435,10 @@ with tab_story:
 
     use_cf = st.checkbox(
         "Call Cloudflare Workers AI (FLUX.1 schnell) for real images",
-        value=is_cloudflare_configured(),
+        value=is_cloudflare_configured(
+            cf_token_override=active_cf_token,
+            cf_account_id_override=active_cf_account_id,
+        ),
         help="When disabled or missing Cloudflare credentials, clean placeholder PNGs are saved so you can still test the chain end-to-end.",
     )
 
@@ -398,6 +469,9 @@ with tab_story:
                     use_cloudflare_images=use_cf,
                     resume_checkpoint=resume_path,
                     on_status=on_status,
+                    api_key_override=active_api_key_override,
+                    cf_token_override=active_cf_token,
+                    cf_account_id_override=active_cf_account_id,
                 )
                 st.session_state["last_story_state"] = state
             except Exception as exc:
@@ -486,6 +560,7 @@ with tab_vision:
                             mime_type=mime,
                             provider=provider,
                             model=active_vision_model,
+                            api_key_override=active_api_key_override,
                         )
                         extracted_records.append({"filename": fname, "invoice": inv, "audit": audit, "meta": meta})
                         with st.expander(
@@ -534,7 +609,13 @@ with tab_vision:
             st.image(img_bytes, width=360)
             with st.spinner("Analyzing image..."):
                 try:
-                    desc, meta = describe_image(img_bytes, guess_mime_type(up.name), provider, active_vision_model)
+                    desc, meta = describe_image(
+                        img_bytes,
+                        guess_mime_type(up.name),
+                        provider,
+                        active_vision_model,
+                        api_key_override=active_api_key_override,
+                    )
                     st.markdown(f"**Brief:** {desc.brief}")
                     st.markdown(f"**Standard:** {desc.standard}")
                     st.markdown(f"**Detailed:** {desc.detailed}")
@@ -559,7 +640,13 @@ with tab_vision:
                 st.image(img_bytes, width=420)
                 with st.spinner("Reading document..."):
                     try:
-                        doc, meta = analyze_document(img_bytes, mime, provider, active_vision_model)
+                        doc, meta = analyze_document(
+                            img_bytes,
+                            mime,
+                            provider,
+                            active_vision_model,
+                            api_key_override=active_api_key_override,
+                        )
                         st.markdown(f"**Document Type:** {doc.document_type}")
                         st.markdown("**Key Facts:**")
                         for f in doc.key_facts:
@@ -594,6 +681,7 @@ with tab_vision:
                             provider=provider,
                             model=active_vision_model,
                             question=cmp_q,
+                            api_key_override=active_api_key_override,
                         )
                         st.markdown(res.content)
                         show_metrics(
