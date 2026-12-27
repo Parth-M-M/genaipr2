@@ -54,20 +54,19 @@ Additional entry points:
 | Feature | Gemini (Google AI Studio) | Groq (Cloud LPU) | OpenAI (Optional) |
 | :--- | :--- | :--- | :--- |
 | **OpenAI-compatible base URL** | `https://generativelanguage.googleapis.com/v1beta/openai/` | `https://api.groq.com/openai/v1` | `https://api.openai.com/v1` |
-| **Default Text / JSON Model** | `gemini-2.5-flash` (lite: `gemini-2.5-flash-lite`) | `openai/gpt-oss-20b` (alt: `openai/gpt-oss-120b`) | `gpt-4o-mini` |
-| **Default Vision Model** | `gemini-2.5-flash` | `qwen/qwen3.8-27b` (max 3 images/req) | `gpt-4o-mini` |
+| **Default Text / JSON Model** | `gemini-3.5-flash-lite` (`2.5-flash` retired for new keys) | `openai/gpt-oss-20b` (alt: `openai/gpt-oss-120b`) | `gpt-4o-mini` |
+| **Default Vision Model** | `gemini-3.5-flash-lite` | `qwen/qwen3.8-27b` (max 3 images/req) | `gpt-4o-mini` |
 | **Image Generation** | No free tier for Gemini image models | Not offered | DALL-E 3 retired May 2026 → use **Cloudflare FLUX.1 schnell** (`@cf/black-forest-labs/flux-1-schnell`) |
 | **Free Tier** | Yes (RPM/RPD limits; prompts may be used to improve models) | Yes (RPM/RPD/TPM caps; e.g. Llama models moved to Enterprise-only) | No free tier (prepaid min \$5) |
 | **JSON Support** | `json_object` + native `response_mime_type='application/json'` & `response_schema` | `json_object` (prompt must mention `JSON`) | `json_object` + strict Structured Outputs |
-| **Paid List Price (per 1M in / out)** | Flash: \$0.30 / \$2.50 · Flash-Lite: \$0.10 / \$0.40 | GPT-OSS-20B: \$0.17 / \$0.36 · GPT-OSS-120B: \$0.33 / \$0.71 · Qwen3.8-27B: \$0.80 / \$4.00 | GPT-4o-mini: \$0.15 / \$0.60 · GPT-4.1-mini: \$0.40 / \$1.60 |
+| **Paid List Price (per 1M in / out)** | `3.5-flash-lite`: \$0.30 / \$2.50 | GPT-OSS-20B: \$0.17 / \$0.36 · GPT-OSS-120B: \$0.33 / \$0.71 · Qwen3.8-27B: \$0.80 / \$4.00 | GPT-4o-mini: \$0.15 / \$0.60 · GPT-4.1-mini: \$0.40 / \$1.60 |
 
 ### Monthly Cost Estimate — 1,000 WhatsApp Replies / Day
 Assumptions: 30 days/month = 30,000 replies × (300 input tokens + 150 output tokens) = **9.0M input tokens + 4.5M output tokens**.
 
 | Provider / Model | Input Cost (9M) | Output Cost (4.5M) | Monthly Paid Total | Free-Tier Reality |
 | :--- | ---: | ---: | ---: | :--- |
-| Gemini `2.5-flash-lite` | \$0.90 | \$1.80 | **\$2.70** | \$0 within free quota |
-| Gemini `2.5-flash` | \$2.70 | \$11.25 | **\$13.95** | \$0 within free quota |
+| Gemini `3.5-flash-lite` | \$2.70 | \$11.25 | **\$13.95** | \$0 within free quota |
 | Groq `openai/gpt-oss-20b` | \$1.53 | \$1.62 | **\$3.15** | \$0 within free quota (daily RPD cap) |
 | Groq `openai/gpt-oss-120b` | \$2.97 | \$3.20 | **\$6.17** | \$0 within free quota (daily RPD cap) |
 | OpenAI `gpt-4o-mini` | \$1.35 | \$2.70 | **\$4.05** | Prepaid required |

@@ -1,1 +1,5 @@
 timestamp,provider,model,tool,input_tokens,output_tokens,total_tokens,latency_sec,ttft_sec,estimated_cost_usd,success,retries,error_type,notes
+2026-12-27T04:27:02+00:00,gemini,gemini-2.5-flash,smoke_test,0,0,0,0.453,,0.0,False,0,LLMClientError,gemini API error (HTTP 404): Error code: 404
+2026-12-27T04:28:46+00:00,gemini,gemini-3.5-flash-lite,smoke_test,8,1,9,0.673,,5e-06,True,0,,
+2026-12-27T04:28:47+00:00,gemini,gemini-3.5-flash-lite,smoke_test_json,277,44,321,1.018,,0.000193,True,0,,
+2026-12-27T04:28:49+00:00,gemini,gemini-3.5-flash-lite,invoice_extractor,1864,251,2115,1.7,,0.001187,True,0,,

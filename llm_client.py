@@ -53,6 +53,8 @@ LOG_HEADERS = [
 # Checked: 2026-12-27. Verify current pricing in provider docs before final submission.
 MODEL_PRICING_USD_PER_1M: dict[str, tuple[float, float]] = {
     # (input_per_1m, output_per_1m) — Paid-tier list prices (free tier is $0 within quotas)
+    "gemini-3.5-flash-lite": (0.30, 2.50),
+    "gemini-3.1-flash-lite": (0.25, 1.50),
     "gemini-2.5-flash": (0.30, 2.50),
     "gemini-2.5-flash-lite": (0.10, 0.40),
     "openai/gpt-oss-120b": (0.33, 0.71),
@@ -87,9 +89,9 @@ PROVIDERS: dict[str, ProviderSpec] = {
         base_url_env="GEMINI_BASE_URL",
         default_base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
         model_env="GEMINI_MODEL",
-        default_model="gemini-2.5-flash",
+        default_model="gemini-3.5-flash-lite",
         vision_model_env="GEMINI_VISION_MODEL",
-        default_vision_model="gemini-2.5-flash",
+        default_vision_model="gemini-3.5-flash-lite",
         free_tier_available=True,
         max_images_per_request=10,
     ),
