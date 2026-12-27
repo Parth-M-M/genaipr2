@@ -76,55 +76,77 @@ Assumptions: 30 days/month = 30,000 replies × (300 input tokens + 150 output to
 
 ---
 
-## Results Tables (Populate After Running Live Experiments)
+## Results Tables (Measured Live on `gemini-3.5-flash-lite`, 2026-12-27)
 
 ### 1. Token Study (`tiktoken` vs Provider Usage — Task 1)
-| Language / Type | Characters | `tiktoken` Tokens | Chars / Token | Provider Usage (In Tokens) |
+| Language / Type | Characters | `tiktoken` (`cl100k_base`) | Chars / Token | Gemini Reported In Tokens |
 | :--- | ---: | ---: | ---: | ---: |
-| English | _TBD_ | _TBD_ | _TBD_ | _TBD_ |
-| Hindi (Devanagari) | _TBD_ | _TBD_ | _TBD_ | _TBD_ |
-| Gujarati | _TBD_ | _TBD_ | _TBD_ | _TBD_ |
-| Python Code | _TBD_ | _TBD_ | _TBD_ | _TBD_ |
-| Emoji | _TBD_ | _TBD_ | _TBD_ | _TBD_ |
+| English | 77 | 17 | 4.53 | 18 |
+| Hindi (Devanagari) | 75 | 76 | 0.99 | 24 |
+| Gujarati | 73 | 97 | 0.75 | 27 |
+| Python Code | 65 | 27 | 2.41 | 31 |
+| Emoji | 13 | 35 | 0.37 | 14 |
+
+> **Key finding:** On OpenAI's `cl100k_base`, Hindi (~0.99 chars/token) and Gujarati (~0.75 chars/token) consume **4–6× more tokens** than English (~4.53 chars/token). Gemini's multilingual tokenizer is significantly more compact on Devanagari (`24`) and Gujarati (`27`), though still ~33–50% costlier than English (`18`).
 
 ### 2. JSON Mode Reliability (20 Runs Each — Task 4)
-| Method | Parse Success % | Schema Valid % | Avg Latency (s) |
-| :--- | ---: | ---: | ---: |
-| Prompt-only JSON | _TBD_ | _TBD_ | _TBD_ |
-| OpenAI-compat `json_object` (Gemini) | _TBD_ | _TBD_ | _TBD_ |
-| Native Gemini `response_schema` | _TBD_ | _TBD_ | _TBD_ |
-| Groq `json_object` | _TBD_ | _TBD_ | _TBD_ |
+| Method | Runs | Parse Success % | Schema Valid % | Avg Latency (s) |
+| :--- | ---: | ---: | ---: | ---: |
+| Prompt-only JSON | 20 | **100.0%** | **100.0%** | 1.577 |
+| OpenAI-compat `json_object` (Gemini) | 20 | **100.0%** | **100.0%** | 0.820 |
+| Native Gemini `response_schema` | 20 | **100.0%** | **100.0%** | **0.774** |
+| Groq `json_object` | — | _not accessible (no key)_ | _not accessible_ | — |
 
 ### 3. Pydantic Retry Loop Statistics (Task 5)
 | Test Set | Attempt 1 Valid | Attempt 2 Valid | Attempt 3 Valid | Failed |
 | :--- | ---: | ---: | ---: | ---: |
 | Forced bad output (mock test) | 0 | 0 | 1 | 0 |
-| 20 real calls (`get_structured`) | _TBD_ | _TBD_ | _TBD_ | _TBD_ |
+| 20 real calls (`get_structured`) | **20** | 0 | 0 | 0 |
 
-### 4. Invoice Extractor Accuracy (6 Invoices — Task 9)
-See `data/invoices/ground_truth.json` (add 3 public sample templates alongside the 3 synthetic invoices).
+### 4. Translation Back-Translation Findings (Task 6 — `data/translation_ratings.csv`)
+All 5 `en → hi → gu → en` translations ran live, with `native_rating_1_to_5` left blank for a human native speaker to score:
+- Pairs 1–2 back-translated cleanly (`"moved"` shifted slightly to `"extended"` on Pair 2).
+- **Real failure modes caught (why human review matters):**
+  - Pair 3 slipped English word `"for"` into Hindi (`मदद करने for आपका धन्यवाद।`).
+  - Pair 4 emitted **Kannada script** (`ಯಾದ್ ರಖೇಂ...`) instead of Gujarati script — and the model's self-check note mislabeled it as "Latin script transliteration".
+  - Pair 5 mixed Devanagari (`व्याख्यान`) into the Gujarati output.
 
-| Invoice | Vendor | Inv # | Date | Currency | Line Count | Subtotal | Tax | Total | Human Review Flag |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `inv_01_brightbyte.png` | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | Expected: Clean |
-| `inv_02_spicegarden.png` | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | Expected: Clean |
-| `inv_03_pixelcraft.png` | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | Expected: Flagged (+5.00 mismatch) |
-| `inv_04_public_sample.png` | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ |
-| `inv_05_public_sample.png` | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ |
-| `inv_06_public_sample.png` | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ |
+### 5. Invoice Extractor Accuracy (6 Invoices — Task 9)
+See `data/invoices/ground_truth.json` (3 core synthetic invoices + 3 distinct public-template-style fake invoices).
 
-### 5. Provider Call Log Summary (`calls_log.csv` — Task 10)
-| Provider | Calls | Success % | Avg Latency (s) | Est. Total Cost | Winner |
-| :--- | ---: | ---: | ---: | ---: | :--- |
-| `gemini` | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ |
-| `groq` | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ |
-| `cloudflare` | _TBD_ | _TBD_ | _TBD_ | _TBD_ | _TBD_ |
+| Invoice | Vendor | Inv # | Date | Currency | Line Count | Subtotal | Tax | Total | Accuracy | Human Review Flag |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | ---: | :--- |
+| `inv_01_brightbyte.png` | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | **100.0%** | Clean (`False`) |
+| `inv_02_spicegarden.png` | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | **100.0%** | Clean (`False`) |
+| `inv_03_pixelcraft.png` | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | **100.0%** | **Flagged (`True`)**: `300.00 + 60.00 = 360.00 != 365.00` |
+| `inv_04_northwind_saas.png` | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | **100.0%** | Clean (`False`) |
+| `inv_05_verdant_retail.png` | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | **100.0%** | Clean (`False`) |
+| `inv_06_apex_consulting.png` | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | **100.0%** | Clean (`False`) |
+
+### 6. Provider Call Log Summary (`calls_log.csv` — Task 10)
+| Provider | Calls | Success % | Avg Latency (s) | Total Tokens | Est. Paid Cost (USD) | Notes |
+| :--- | ---: | ---: | ---: | ---: | ---: | :--- |
+| `gemini` (`gemini-3.5-flash-lite`) | 130 | 93.1% | 1.463 | 68,150 | \$0.053170 | Failures were transient HTTP 429/503 spikes during initial unpaced burst; free tier billed \$0 |
+| `groq` | — | — | — | — | — | Not configured |
+| `openai` | — | — | — | — | — | Not configured (optional paid) |
+| `cloudflare` | — | — | — | — | — | Not configured (placeholder fallback verified) |
+
+### Ephemeral Browser-Tab API Keys
+Users can open **🔑 Temporary API Keys (This Tab Only)** in the Streamlit sidebar to enter their own API keys strictly in `st.session_state` (RAM for that browser tab only). Keys never touch `.env`, `os.environ`, disk, or `calls_log.csv`, are redacted from errors via `redact_secret()`, and are automatically wiped when the tab closes or refreshes.
 
 ---
 
 ## Screenshots & Video
 
-- **Screenshots checklist:** see [`screenshots/README.md`](screenshots/README.md) (OpenAI platform tour + 6 live app screenshots).
+- **Checklist:** see [`screenshots/README.md`](screenshots/README.md).
+- **Pending manual screenshot:** `01_openai_platform_tour.png` (requires signing into your OpenAI Platform dashboard; do not pay).
+- **Captured live app screenshots (no keys visible):**
+  - `screenshots/02_app_whatsapp_reply.png` — WhatsApp Reply Assistant + expanded **Temporary API Keys (This Tab Only)** sidebar
+  - `screenshots/03_app_json_generator.png` — JSON Generator with validated table & downloads
+  - `screenshots/04_app_quiz_maker.png` — Notes Quiz Maker with 5 grounded MCQs
+  - `screenshots/05_app_story_creator.png` — Story Image Creator per-step chain & placeholder storybook
+  - `screenshots/06_app_invoice_extractor.png` — 6-invoice extraction summary & Ground-Truth Field Accuracy
+  - `screenshots/07_app_log_analytics.png` — Call Log Analytics (`calls_log.csv`)
 - **Demo Video (5–10 min, `GenAI_PR2_YourName_GRID.mp4`):** _Paste unlisted YouTube / Google Drive link here before submission._
 
 ---

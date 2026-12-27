@@ -7,13 +7,28 @@
     "date": "2026-12-10",
     "currency": "USD",
     "line_items": [
-      {"description": "API Gateway Hosting (Starter)", "quantity": 1, "unit_price": 45.00, "amount": 45.00},
-      {"description": "Managed PostgreSQL Storage (50 GB)", "quantity": 2, "unit_price": 15.00, "amount": 30.00},
-      {"description": "SSL Certificate Renewal", "quantity": 1, "unit_price": 25.00, "amount": 25.00}
+      {
+        "description": "API Gateway Hosting (Starter)",
+        "quantity": 1,
+        "unit_price": 45.0,
+        "amount": 45.0
+      },
+      {
+        "description": "Managed PostgreSQL Storage (50 GB)",
+        "quantity": 2,
+        "unit_price": 15.0,
+        "amount": 30.0
+      },
+      {
+        "description": "SSL Certificate Renewal",
+        "quantity": 1,
+        "unit_price": 25.0,
+        "amount": 25.0
+      }
     ],
-    "subtotal": 100.00,
-    "tax": 10.00,
-    "total": 110.00
+    "subtotal": 100.0,
+    "tax": 10.0,
+    "total": 110.0
   },
   {
     "filename": "inv_02_spicegarden.png",
@@ -23,13 +38,28 @@
     "date": "2026-12-14",
     "currency": "INR",
     "line_items": [
-      {"description": "Paneer Wrap Platter (10 pcs)", "quantity": 3, "unit_price": 650.00, "amount": 1950.00},
-      {"description": "Masala Chai Flask", "quantity": 2, "unit_price": 275.00, "amount": 550.00},
-      {"description": "Eco Cutlery Set", "quantity": 1, "unit_price": 200.00, "amount": 200.00}
+      {
+        "description": "Paneer Wrap Platter (10 pcs)",
+        "quantity": 3,
+        "unit_price": 650.0,
+        "amount": 1950.0
+      },
+      {
+        "description": "Masala Chai Flask",
+        "quantity": 2,
+        "unit_price": 275.0,
+        "amount": 550.0
+      },
+      {
+        "description": "Eco Cutlery Set",
+        "quantity": 1,
+        "unit_price": 200.0,
+        "amount": 200.0
+      }
     ],
-    "subtotal": 2700.00,
-    "tax": 486.00,
-    "total": 3186.00
+    "subtotal": 2700.0,
+    "tax": 486.0,
+    "total": 3186.0
   },
   {
     "filename": "inv_03_pixelcraft.png",
@@ -39,12 +69,109 @@
     "date": "2026-12-18",
     "currency": "EUR",
     "line_items": [
-      {"description": "UI Wireframe Kit", "quantity": 1, "unit_price": 180.00, "amount": 180.00},
-      {"description": "Icon Pack Customization", "quantity": 4, "unit_price": 30.00, "amount": 120.00}
+      {
+        "description": "UI Wireframe Kit",
+        "quantity": 1,
+        "unit_price": 180.0,
+        "amount": 180.0
+      },
+      {
+        "description": "Icon Pack Customization",
+        "quantity": 4,
+        "unit_price": 30.0,
+        "amount": 120.0
+      }
     ],
-    "subtotal": 300.00,
-    "tax": 60.00,
-    "total": 365.00,
+    "subtotal": 300.0,
+    "tax": 60.0,
+    "total": 365.0,
     "notes": "Intentional 5.00 EUR arithmetic discrepancy on printed total to verify human-review flagging."
+  },
+  {
+    "filename": "inv_04_northwind_saas.png",
+    "source": "synthetic_template_minimal_saas",
+    "vendor": "Northwind Cloud Sync",
+    "invoice_number": "NW-2026-409",
+    "date": "2026-12-03",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Team Seats Plan (5 Users)",
+        "quantity": 5,
+        "unit_price": 12.0,
+        "amount": 60.0
+      },
+      {
+        "description": "Automated Backup Add-on",
+        "quantity": 1,
+        "unit_price": 25.0,
+        "amount": 25.0
+      },
+      {
+        "description": "Webhook Delivery Tier",
+        "quantity": 2,
+        "unit_price": 7.5,
+        "amount": 15.0
+      }
+    ],
+    "subtotal": 100.0,
+    "tax": 8.0,
+    "total": 108.0
+  },
+  {
+    "filename": "inv_05_verdant_retail.png",
+    "source": "synthetic_template_retail_gst",
+    "vendor": "Verdant Office Supplies",
+    "invoice_number": "VO-2026-712",
+    "date": "2026-12-11",
+    "currency": "INR",
+    "line_items": [
+      {
+        "description": "A4 Recycled Copier Paper (Ream)",
+        "quantity": 4,
+        "unit_price": 320.0,
+        "amount": 1280.0
+      },
+      {
+        "description": "Whiteboard Marker Pack (10 pcs)",
+        "quantity": 2,
+        "unit_price": 210.0,
+        "amount": 420.0
+      },
+      {
+        "description": "USB-C Laptop Hub",
+        "quantity": 1,
+        "unit_price": 1300.0,
+        "amount": 1300.0
+      }
+    ],
+    "subtotal": 3000.0,
+    "tax": 360.0,
+    "total": 3360.0
+  },
+  {
+    "filename": "inv_06_apex_consulting.png",
+    "source": "synthetic_template_corporate_b2b",
+    "vendor": "Apex Data Advisors",
+    "invoice_number": "AD-2026-955",
+    "date": "2026-12-20",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Data Schema Review Workshop",
+        "quantity": 4,
+        "unit_price": 95.0,
+        "amount": 380.0
+      },
+      {
+        "description": "Pipeline Cost Audit",
+        "quantity": 2,
+        "unit_price": 110.0,
+        "amount": 220.0
+      }
+    ],
+    "subtotal": 600.0,
+    "tax": 30.0,
+    "total": 630.0
   }
 ]
